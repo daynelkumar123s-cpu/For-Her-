@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For you</title>
+<meta name="claude:search" content="A romantic scrolling gift page. The first screen is a rotating 3D bouquet of pink lilies and roses with a butterfly, drawn entirely from tiny text characters. Below it are a love letter, a list of reasons, a timeline of memories and a hidden message button. Drag the bouquet to spin it. Like an ASCII art love letter.">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🌸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050505;--ink:#f3dfe6;--dim:#b98aa0;--rose:#ff54ac;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 clamp(19px,2.4vw,22px)/1.7 "Cormorant Garamond",Georgia,serif}
+.hero{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.t{position:absolute;z-index:1;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 28px);text-align:center;pointer-events:none;opacity:0;animation:in 2.4s 3.6s forwards}
+.t small{display:block;font-style:italic;color:var(--dim);font-size:.85em}
+.t h1{margin:0;font-weight:400;font-size:clamp(36px,8vw,64px);line-height:1.1}
+.n{position:absolute;z-index:1;left:24px;right:24px;bottom:84px;margin:0 auto;max-width:30em;text-align:center;font-style:italic;pointer-events:none;opacity:0;animation:in 2.4s 5s forwards;text-shadow:0 0 14px #000,0 0 4px #000}
+.down{position:absolute;z-index:1;left:50%;bottom:22px;translate:-50% 0;color:var(--dim);font-size:30px;line-height:1;text-decoration:none;padding:8px 16px}
+@keyframes in{to{opacity:1}}
+section{max-width:34em;margin:0 auto;padding:72px 24px}
+h2{margin:0 0 24px;padding-left:14px;border-left:2px solid var(--rose);font-weight:400;font-style:italic;font-size:1.05em;color:var(--dim)}
+#letterText p{margin:0 0 1.1em}
+ul,ol{list-style:none;margin:0;padding:0}
+#reasons li{padding:14px 0;border-top:1px solid #ffffff1c}
+#moments li{display:grid;grid-template-columns:6.5em 1fr;gap:16px;padding:14px 0;border-top:1px solid #ffffff1c}
+#moments time{font-style:italic;color:var(--dim)}
+.end{text-align:center;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;font-style:italic;color:var(--ink);background:none;border:1px solid var(--rose);border-radius:999px;padding:10px 28px;cursor:pointer}
+button:hover{background:#ff54ac26}
+button:focus-visible,.down:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+#secret{font-size:1.25em;margin:28px 0 0}
+footer{margin-top:48px;color:var(--dim);font-style:italic}
+@media(prefers-reduced-motion:reduce){.t,.n{animation-duration:.01s}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+<canvas id="c"></canvas>
+<div class="t"><small>for</small><h1 id="nm"></h1></div>
+<p class="n" id="nt"></p>
+<a class="down" href="#letter" aria-label="Keep reading">&#8964;</a>
+</header>
+<main>
+<section id="letter"><h2>A letter</h2><div id="letterText"></div></section>
+<section><h2>What I love about you</h2><ul id="reasons"></ul></section>
+<section><h2>Our days</h2><ol id="moments"></ol></section>
+<section class="end"><button id="secretBtn" type="button">One more thing</button><p id="secret" hidden></p><footer id="from"></footer></section>
+</main>
+<script>
+const SITE={
+ name:"my love",
+ note:"Every petal here is made of tiny letters, each one written for you. Drag to turn it around.",
+ letter:["Write your first paragraph here: tell her what she means to you, in your own words.","Write your second paragraph here: something only the two of you would understand."],
+ reasons:["Replace this with something small you love about her.","Replace this with the way she laughs, or something she always says.","Replace this with something she does that nobody else notices.","Replace this with a habit of hers that makes you smile.","Replace this with the thing that made you fall for her."],
+ moments:[["The day we met","Write what you remember about the first time you saw her."],["Our first trip","Write a favourite memory from a place you went together."],["Today","Write what you want to tell her right now."]],
+ secret:"Write the one sentence you most want her to read, right here.",
+ from:"Yours, always"
+};
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e},$=i=>document.getElementById(i);
+SITE.letter.forEach(p=>$('letterText').append(el('p',p)));
+SITE.reasons.forEach(r=>$('reasons').append(el('li',r)));
+SITE.moments.forEach(([d,t])=>{const li=document.createElement('li');li.append(el('time',d),el('span',t));$('moments').append(li)});
+$('from').textContent=SITE.from;$('secret').textContent=SITE.secret;
+$('secretBtn').onclick=function(){const s=$('secret');s.hidden=!s.hidden;this.textContent=s.hidden?'One more thing':'Close'};
+</script>
+<script>
+const NAME=SITE.name,NOTE=SITE.note;
+document.getElementById('nm').textContent=NAME;document.getElementById('nt').textContent=NOTE;
+const TAU=Math.PI*2,GOLD=Math.PI*(3-Math.sqrt(5)),D=17,TILT=Math.PI/6,CH=1.05,ZM=2.3,INTRO=4,LOOP=11,ST=48,LEN=1.45;
+const cT=Math.cos(TILT),sT=Math.sin(TILT),DC=[0,-.45,0];
+let sd=4;const R=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const mx=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const nr=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dr=(p,a)=>[Math.sin(p)*Math.sin(a),Math.cos(p),Math.sin(p)*Math.cos(a)];
+const ip=(x,xs,ys)=>{if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++)if(x<=xs[i])return ys[i-1]+(ys[i]-ys[i-1])*(x-xs[i-1])/(xs[i]-xs[i-1]);return ys[ys.length-1]};
+const gs=()=>(R()+R()+R()-1.5)*.44,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function frame(ax,sp){const rf=Math.abs(ax[1])>.9?[0,0,1]:[0,1,0],sd=nr(cr(rf,ax)),o=cr(sd,ax),c=Math.cos(sp),s=Math.sin(sp);return[[0,1,2].map(i=>c*sd[i]+s*o[i]),ax,[0,1,2].map(i=>c*o[i]-s*sd[i])]}
+const toW=(f,x,y,z)=>[0,1,2].map(i=>x*f[0][i]+y*f[1][i]+z*f[2][i]);
+const P=[],NN=[],C=[],M=[],CU=[];
+const add=(p,n,c,m,cu=0)=>{P.push(p[0],p[1],p[2]);NN.push(n[0],n[1],n[2]);C.push(c[0],c[1],c[2]);M.push(m);CU.push(cu)};
+const LW=[255,252,254],LP_=[255,84,172],LDp=[232,10,108],TH_=[204,232,92],SPT=[132,0,50];
+// arrangement
+const LD=[];for(const[n,po,tu]of[[1,4,0],[5,34,18],[9,68,0]])for(let k=0;k<n;k++)LD.push(dr((po+R()*6-3)*Math.PI/180,TAU*k/n+(tu+R()*8-4)*Math.PI/180));
+const RS=[];for(let i=0;i<6000;i++){const y=-.052+R()*1.052,a=TAU*R(),r=Math.sqrt(1-y*y),s=[r*Math.sin(a),y,r*Math.cos(a)];
+ if(LD.every(l=>dot(s,l)<Math.cos(.24))&&RS.every(o=>dot(s,o)<Math.cos(.35)))RS.push(s)}
+// paper cone
+{const stops=[0,.1,.16,.5,.78,1,1.2],radii=[.95,.42,.36,1.34,2.16,2.76,3.18],hts=[-5.15,-4.42,-4.1,-2.1,-.8,.02,.52],na=260,ns=64,G=[];
+ for(let a=0;a<na;a++){const an=TAU*a/na,wd=Math.abs(((an/TAU*5+.2)%1)*2-1),fo=Math.sin(an*15)+.5*Math.sin(an*25+2),row=[];
+  for(let s=0;s<ns;s++){const sv=s/(ns-1),q=sv*(.84+.25*wd**1.2),r=ip(q,stops,radii)*(1+.04*fo*sm(.02,.35,q)*(1-.45*q)+.05*fo*sm(.12,0,q));
+   row.push([r*Math.sin(an),ip(q,stops,hts),r*Math.cos(an),.62+.1*fo+.22*sm(.35,1,sv)-.45*Math.exp(-(((q-.14)/.06)**2)),sv])}G.push(row)}
+ const sb=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+ for(let a=0;a<na;a++)for(let s=0;s<ns;s++){const p=G[a][s];let n=nr(cr(sb(G[a][Math.min(s+1,ns-1)],G[a][Math.max(s-1,0)]),sb(G[(a+1)%na][s],G[(a+na-1)%na][s])));
+  if(n[0]*p[0]+n[2]*p[2]<0)n=n.map(x=>-x);let c=mx([158,62,96],[252,176,198],Math.min(1,Math.max(0,p[3])));if(p[4]>.975)c=mx(c,[255,226,232],.75);add(p,n,c,5,1)}}
+// ribbon + bow
+for(let a=0;a<48;a++)for(let h=-2;h<=2;h++){const an=TAU*a/48,r=.44+.03*Math.cos(h*.6);add([r*Math.sin(an),-4.22+.085*h,r*Math.cos(an)],[Math.sin(an),0,Math.cos(an)],mx([176,120,124],[255,236,226],.8+.2*Math.sin(h*2)),6)}
+for(const sg of[-1,1]){for(let i=0;i<34;i++){const u=TAU*i/34;for(const w of[0,.05,.1])add([sg*(.62+.55*Math.cos(u)),-3.98+.3*Math.sin(u)+.1*sg*Math.cos(u),.5+w],[0,0,1],mx([176,120,124],[255,236,226],.5+.5*Math.sin(u)),6)}
+ for(let i=0;i<14;i++)for(const w of[-.05,0,.05])add([sg*(.08+.04*i)+w,-4.2-.09*i,.55+.01*i],[0,0,1],[255,236,226],6)}
+for(let i=0;i<60;i++){const n=nr([R()-.5,R()-.5,R()-.5]);add([n[0]*.14,-4.2+n[1]*.14,.55+n[2]*.12],n,[255,236,226],6)}
+// leaf dome
+for(let i=0;i<5000;i++){const h=1-2*(i+.5)/5000;if(h<-.37)continue;const tn=GOLD*i,r=Math.sqrt(1-h*h),d=[r*Math.sin(tn),h,r*Math.cos(tn)],po=Math.acos(h),
+ t=.28+.22*Math.sin(9*tn+14*po)*Math.sin(17*po-4*tn),c=mx([18,56,30],[118,184,84],t).map(x=>x*.6);add([DC[0]+d[0]*1.56,DC[1]+d[1]*1.56,DC[2]+d[2]*1.56],d,c,4,1)}
+// leaf blades
+for(let k=0;k<30;k++){const ax=dr((58+R()*28)*Math.PI/180,TAU*(k+R()*.6-.3)/30);if(LD.some(l=>dot(l,ax)>Math.cos(.36)))continue;
+ const sd_=nr(cr(ax,[0,1,0])),bk=cr(sd_,ax),ln=.95+.3*R(),wd=.13+.06*R();
+ for(let a=0;a<12;a++)for(let b=0;b<5;b++){const s=a/11,v=-1+b/2,w=wd*Math.sin(Math.PI*s**.8)**.8,t=Math.min(1,Math.max(0,.35+.45*s-.35*Math.exp(-((v/.22)**2))));
+  add([0,1,2].map(i=>DC[i]+ax[i]*(1.45+ln*s)+sd_[i]*w*v+bk[i]*(.22*s*s+.05*Math.abs(v))),bk,mx([18,56,30],[118,184,84],t),4)}}
+// baby's breath
+for(let k=0;k<44;k++){const ax=dr((16+66*R())*Math.PI/180,TAU*(k+R()*.7-.35)/44);if(LD.some(l=>dot(l,ax)>Math.cos(.18)))continue;
+ const f=frame(ax,R()*TAU),bs=1.62+.3*R();
+ for(let j=0;j<12;j++){const o=toW(f,gs(),.05+.5*R(),gs()),c=[0,1,2].map(i=>DC[i]+ax[i]*bs+o[i]);
+  for(let q=0;q<3;q++){const n=nr([R()-.5,R()-.5,R()-.5]);add([c[0]+n[0]*.05,c[1]+n[1]*.05,c[2]+n[2]*.05],n,[255,246,252],1)}add(c,ax,[255,255,255],8)}}
+// roses
+for(const sp of RS){const cream=R()<.48,lt=cream?[255,234,214]:[248,158,182],dk=cream?[156,108,86]:[126,28,56],f=frame(sp,R()*TAU);
+ for(let i=0;i<160;i++){const q=(i+.5)/160,an=GOLD*i,rr=.38*Math.sqrt(q),hh=.40*(1-.8*q**1.3)+.05,t=Math.min(1,.15+.75*((q*7+(an%TAU)/TAU)%1)**.8+.15*q),
+  l=toW(f,rr*Math.cos(an),hh,rr*Math.sin(an)),n=toW(f,Math.cos(an)*Math.sqrt(q)*.9,1-.5*q,Math.sin(an)*Math.sqrt(q)*.9);
+  add([DC[0]+sp[0]*1.6+l[0],DC[1]+sp[1]*1.6+l[1],DC[2]+sp[2]*1.6+l[2]],nr(n),mx(dk,lt,t).map((x,j)=>x*(1-.4*sm(.7,1,q))),3)}}
+// lilies
+const LC=LD.length,Fm=new Float32Array(LC*9),Org=new Float32Array(LC*3),Siz=[],Off=[],LPt=[],SPt=[];
+LD.forEach((ax,i)=>{const f=frame(ax,R()*TAU);Fm.set([...f[0],...f[1],...f[2]],i*9);Org.set([DC[0]+ax[0]*1.8,DC[1]+ax[1]*1.8,DC[2]+ax[2]*1.8],i*3);Siz.push(.95+.11*R());Off.push(R()*TAU)});
+function pc(s,v){const av=Math.abs(v),sg=v<0?-1:1,ed=.8+.06*Math.sin(23*s+2*sg)-.22*sm(.55,1,s),bl=sm(ed+.14,ed-.4,av)*(.25+.75*sm(1.04,.62,s));
+ let c=mx(LW,LP_,bl);c=mx(c,LDp,.8*Math.exp(-((v/(.46-.22*s))**2))*sm(1.02,.5,s));c=mx(c,LDp,.2*(.5+.5*Math.cos(v*30*(1-.15*s)))**3*bl);
+ c=mx(c,LW,.55*sm(.26,.1,s));c=mx(c,TH_,sm(.3,.12,s)*Math.exp(-((v/.3)**2)));const k=.6+.4*sm(0,.2,s);return c.map(x=>x*k)}
+for(let L=0;L<LC;L++){
+ for(let k=0;k<6;k++){const kd=k&1,w=kd?.33:.45,ph=R()*TAU,ns=22,nv=kd?9:13,fr=[];
+  for(let j=0;j<(kd?30:46);j++)fr.push([.16+.48*R()**.9,R()*1.4-.7,.028+.02*R()]);
+  for(let a=0;a<ns;a++)for(let b=0;b<nv;b++){const s=a/(ns-1),v=-1+2*b/(nv-1),av=Math.abs(v),sg=Math.sign(v),sh=Math.max(Math.sin(Math.PI*(.07+.93*s)**.95),0)**.8,wv=17*s+ph+1.2*sg;
+   let lf=(.17*v*v-.055*Math.exp(-((v/.16)**2)))*sh*w/.29+.085*Math.sin(wv)*av**2.5*sh+.03*Math.sin(2.3*wv+1)*av**4*sh,c=pc(s,v);
+   const tv=-(.8*v+.55*sg*Math.exp(-(((av-.12)/.14)**2))),ts=-.8*Math.cos(wv)*av**2.5;
+   for(const f of fr){const ds=(s-f[0])*LEN/1.5,dv=(v-f[1])*w,d=Math.exp(-(ds*ds+dv*dv)/(f[2]*f[2]));if(d>.05){c=mx(c,SPT,Math.min(1.1*d,1)*.92);lf+=.012*d}}
+   const dw=s>.3&&s<.9&&av<.8&&R()<.03;LPt.push(P.length/3,L*2+kd,Math.round(s*ST),Math.cos(TAU*k/6),Math.sin(TAU*k/6),v*sh*w,lf+(dw?.02:0),tv,ts);add([0,0,0],[0,1,0],dw?mx(c,[255,250,255],.55):c,dw?8:1)}}
+ for(let k=0;k<7;k++){const an=TAU*(k+.5)/6,pist=k==6,out=[Math.cos(an),0,Math.sin(an)],rc=pist?.9:.72,sp=pist?.14:.46,n=pist?9:8;
+  for(let j=0;j<=n;j++){const t=j/n;SPt.push(P.length/3,L,out[0]*sp*t*t,.05+rc*t,out[2]*sp*t*t,out[0],0,out[2]);add([0,0,0],out,[224,226,172],2)}
+  for(let j=0;j<4;j++){const o=(j-1.5)*.03;SPt.push(P.length/3,L,out[0]*sp+o*-out[2],.05+rc,out[2]*sp+o*out[0],out[0],.3,out[2]);add([0,0,0],out,pist?[150,70,110]:[164,60,16],2)}}}
+const LP=new Float32Array(LPt),SP=new Float32Array(SPt),CL=[],O0=[],O1=[];
+for(let j=0;j<=ST;j++){const s=j/ST,k=[0,.2,.4,.6,.8,1];CL.push(ip(s,k,[24,14,4,-4,-10,-15]));O0.push(ip(s,k,[22,38,56,76,108,158]));O1.push(ip(s,k,[26,43,64,88,124,176]))}
+const TS=new Float32Array(LC*2*(ST+1)),TC=new Float32Array(TS.length),TR=new Float32Array(TS.length),TH=new Float32Array(TS.length),stp=LEN/ST;
+// butterfly
+const BS=P.length/3,BL=[];
+{const half=.74,sp=.07;for(let x=sp/2;x<1.1;x+=sp)for(let z=-1.1;z<1.1;z+=sp){const r=Math.hypot(x,z),a=Math.atan2(z,x)*180/Math.PI,
+  lim=Math.max(ip(a,[-12,2,22,42,58,72],[.4,.74,.96,1.08,.8,0]),ip(a,[-84,-70,-48,-28,-8,6],[0,.55,.8,.8,.66,0]));if(r>=lim)continue;const q=r/lim;
+  let c=mx([160,244,255],[26,142,255],sm(.1,.62,q));c=mx(c,[16,36,98],sm(.8,.88,q));for(const sg of[1,-1]){BL.push(x*half,0,z*half,sg);add([0,0,0],[0,1,0],c,7)}}
+ for(let i=0;i<16;i++){BL.push(0,.02*half,(-.52+i/15)*.98*half,0);add([0,0,0],[0,1,0],[92,70,62],7)}}
+const N=P.length/3,PO=new Float32Array(P),NO=new Float32Array(NN),CO=new Float32Array(C),MA=Uint8Array.from(M),CUL=Uint8Array.from(CU),BLf=new Float32Array(BL);
+function wp(g,L,x,y,z){const f=L*9;PO[g*3]=x*Fm[f]+y*Fm[f+3]+z*Fm[f+6]+Org[L*3];PO[g*3+1]=x*Fm[f+1]+y*Fm[f+4]+z*Fm[f+7]+Org[L*3+1];PO[g*3+2]=x*Fm[f+2]+y*Fm[f+5]+z*Fm[f+8]+Org[L*3+2]}
+function wn(g,L,x,y,z){const f=L*9,a=x*Fm[f]+y*Fm[f+3]+z*Fm[f+6],b=x*Fm[f+1]+y*Fm[f+4]+z*Fm[f+7],c=x*Fm[f+2]+y*Fm[f+5]+z*Fm[f+8],l=Math.hypot(a,b,c)||1;NO[g*3]=a/l;NO[g*3+1]=b/l;NO[g*3+2]=c/l}
+function lilies(bl){
+ for(let L=0;L<LC;L++)for(let kd=0;kd<2;kd++){const b=bl[L],base=(L*2+kd)*(ST+1);let rr=.05,hh=0;
+  for(let j=0;j<=ST;j++){const th=(CL[j]+((kd?O1[j]:O0[j])-CL[j])*b)*Math.PI/180,sn=Math.sin(th),cs=Math.cos(th);rr+=sn*stp;hh+=cs*stp;TS[base+j]=sn;TC[base+j]=cs;TR[base+j]=Math.max(rr,.01);TH[base+j]=hh}}
+ for(let q=0;q<LP.length;q+=9){const g=LP[q],row=LP[q+1],L=row>>1,k=row*(ST+1)+LP[q+2],c=LP[q+3],s=LP[q+4],sn=TS[k],cs=TC[k],b=bl[L],sz=Siz[L],lf=LP[q+6];
+  const rd=TR[k]-lf*cs,ht=TH[k]+lf*sn,ac=LP[q+5]*(.55+.45*b);wp(g,L,(rd*c-ac*s)*sz,ht*sz,(rd*s+ac*c)*sz);
+  const rn=LP[q+8]*sn-cs,hn=sn+LP[q+8]*cs;wn(g,L,rn*c-LP[q+7]*s,hn,rn*s+LP[q+7]*c)}
+ for(let q=0;q<SP.length;q+=8){const L=SP[q+1],g=SP[q]+0,gr=.35+.65*bl[L],sz=Siz[L];wp(g,L,SP[q+2]*gr*gr*sz,SP[q+3]*gr*sz,SP[q+4]*gr*gr*sz);wn(g,L,SP[q+5],SP[q+6],SP[q+7])}}
+lilies(new Array(LC).fill(1));
+const ARR=new Float32Array(N);for(let i=0;i<N;i++){const cl=Math.min(1,Math.max(0,(PO[i*3+1]+5.2)/7)),m=MA[i];ARR[i]=i>=BS?-1:(m==5||m==6)?.7*cl:(m==1||m==2||m==8)?.02+.8*cl:.05+.8*cl}
+const TK=[[' ',' ',' '],['~;','lily()','bloom{}lily()'],['i;','ij','01'],['(;)','rose()','rose(){}'],[';,','leaf;','leaf()'],[':;','wrap=','paper[]='],['=-','bow()','ribbon[]'],['\\/','fly()','morpho{}'],['o','o','@']];
+const SH=[0,.13,.25,.04,.12,.1,.38,.3,.2],AM=[0,.5,.54,.46,.38,.6,.58,.66,.62];
+const KEY=nr([-.5,.68,.54]),RIM=nr([.8,.35,.1]);
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,dpr,base,focal,cw,ch,cols,rows,near,acc,cnt,mat,CI=new Int32Array(N),DP=new Float32Array(N),VP=new Float32Array(N*3),VN=new Float32Array(N*3),yawDrag=0,bg;
+function resize(){W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ base=Math.min(W,H*9/16);const fs=Math.max(6,base/84/.6);ctx.font='bold '+fs+'px ui-monospace,Menlo,Consolas,monospace';ctx.textBaseline='middle';
+ cw=ctx.measureText('0').width;ch=fs*.95;cols=Math.ceil(W/cw);rows=Math.ceil(H/ch);focal=base*D/7.55;bg=ctx.createRadialGradient(W/2,H*.5,0,W/2,H*.5,Math.max(W,H)*.6);bg.addColorStop(0,'#1a0912');bg.addColorStop(1,'#050505');
+ near=new Float32Array(cols*rows);acc=new Float32Array(cols*rows*3);cnt=new Uint16Array(cols*rows);mat=new Uint8Array(cols*rows)}
+new ResizeObserver(resize).observe(cv);resize();
+let drag=null;cv.addEventListener('pointerdown',e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag!==null){yawDrag+=(e.clientX-drag)*.01;drag=e.clientX}});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>drag=null);
+const bpath=t=>{const p=TAU*t/LOOP;return[2.3*Math.sin(p),2.15+.28*Math.sin(2*p+.6)+.1*Math.sin(5*p),1.9*Math.cos(p)]};
+function butterfly(tb,cy_,sy_){const p=TAU*tb/LOOP,beat=Math.sin(30*p),fl=(24+40*beat)*Math.PI/180,c=Math.cos(fl),s=Math.sin(fl);
+ const a1=bpath(tb+.04),a0=bpath(tb-.04),ah=nr([(a1[0]-a0[0]),(a1[1]-a0[1])*.6,(a1[2]-a0[2])]),sd=nr(cr([-.15,1,.75],ah)),up=cr(ah,sd),wh=bpath(tb);wh[1]-=.05*beat;
+ for(let j=0;j<BLf.length;j+=4){const g=BS+j/4,sg=BLf[j+3];let x,y,z,nx,ny;
+  if(sg){x=sg*BLf[j]*c;y=BLf[j]*s;z=BLf[j+2];nx=-sg*s;ny=c}else{x=BLf[j];y=BLf[j+1];z=BLf[j+2];nx=0;ny=1}
+  const wx=x*sd[0]+y*up[0]+z*ah[0]+wh[0],wy=x*sd[1]+y*up[1]+z*ah[1]+wh[1],wz=x*sd[2]+y*up[2]+z*ah[2]+wh[2];
+  VP[g*3]=wx;VP[g*3+1]=cT*wy-sT*wz;VP[g*3+2]=sT*wy+cT*wz;
+  const mx_=nx*sd[0]+ny*up[0],my=nx*sd[1]+ny*up[1],mz=nx*sd[2]+ny*up[2];VN[g*3]=mx_;VN[g*3+1]=cT*my-sT*mz;VN[g*3+2]=sT*my+cT*mz}}
+const hero=[0,1,2].map(i=>Org[3+i]+Fm[9+3+i]*.45);
+function render(sec){
+ const t=Math.min(1,sec/INTRO),ph=TAU*((((sec-INTRO)/LOOP)%1)+1)%1,u=ph/TAU,close=t<1?0:sm(.16,.42,u)*sm(.88,.62,u);
+ const yaw=ph+.62*Math.sin(ph)+Math.PI/6+yawDrag,cy=Math.cos(yaw),sy=Math.sin(yaw),zoom=ZM**close,shift=(1-1/zoom)/(1-1/ZM);
+ const m00=cy,m02=sy,m10=sT*sy,m11=cT,m12=-sT*cy,m20=-cT*sy,m21=sT,m22=cT*cy;
+ const hv=[m00*hero[0]+m02*hero[2],m10*hero[0]+m11*hero[1]+m12*hero[2]],pan=[hv[0]*shift,-CH*(1-shift)+hv[1]*shift];
+ const bl=[];for(let i=0;i<LC;i++){const od=.3*(1-i/(LC-1)),op=sm(0,1,(t-.52)/.48*1.3-od);bl.push(op*(1-.05*(.5+.5*Math.sin(2*ph+Off[i]))))}
+ lilies(bl);butterfly(sec-INTRO);
+ near.fill(Infinity);const sc0=focal*zoom,tol=.04/Math.sqrt(zoom);
+ for(let i=0;i<N;i++){CI[i]=-1;if(ARR[i]>t)continue;let x,y,z;
+  if(i>=BS){x=VP[i*3];y=VP[i*3+1];z=VP[i*3+2]}else{const a=PO[i*3],b=PO[i*3+1],c=PO[i*3+2];x=m00*a+m02*c;y=m10*a+m11*b+m12*c;z=m20*a+m21*b+m22*c;VP[i*3]=x;VP[i*3+1]=y;VP[i*3+2]=z;
+   if(CUL[i]&&m20*NO[i*3]+m21*NO[i*3+1]+m22*NO[i*3+2]<0)continue}
+  const d=D-z,sc=sc0/d,col=Math.floor((W/2+sc*(x-pan[0]))/cw),row=Math.floor((H/2-sc*(y-pan[1]))/ch);
+  if(col<0||col>=cols||row<0||row>=rows)continue;const ci=row*cols+col;CI[i]=ci;DP[i]=d;if(d<near[ci])near[ci]=d}
+ acc.fill(0);cnt.fill(0);mat.fill(0);
+ for(let i=0;i<N;i++){const ci=CI[i];if(ci<0||DP[i]>near[ci]+tol)continue;const x=VP[i*3],y=VP[i*3+1],z=VP[i*3+2];let nx,ny,nz;
+  if(i>=BS){nx=VN[i*3];ny=VN[i*3+1];nz=VN[i*3+2]}else{const a=NO[i*3],b=NO[i*3+1],c=NO[i*3+2];nx=m00*a+m02*c;ny=m10*a+m11*b+m12*c;nz=m20*a+m21*b+m22*c}
+  let vx=-x,vy=-y,vz=D-z;const vl=Math.hypot(vx,vy,vz);vx/=vl;vy/=vl;vz/=vl;let f=nx*vx+ny*vy+nz*vz;if(f<0){nx=-nx;ny=-ny;nz=-nz;f=-f}
+  const m=MA[i],dif=Math.max((nx*KEY[0]+ny*KEY[1]+nz*KEY[2]+.35)/1.35,0),rim=Math.max(nx*RIM[0]+ny*RIM[1]+nz*RIM[2],0)*(1-f)**2,
+   h=nr([KEY[0]+vx,KEY[1]+vy,KEY[2]+vz]),mir=Math.max(nx*h[0]+ny*h[1]+nz*h[2],0),am=AM[m],li=am+(1.1-am)*dif+.3*rim,sp=255*SH[m]*mir**24;
+  const tr=(m==1||m==8)?.3*Math.max(-(nx*KEY[0]+ny*KEY[1]+nz*KEY[2]),0):0,s2=sp+(m==8?200*sm(.9,.985,mir):0);let r=CO[i*3]*(li+tr*.6)+s2+tr*70,g=CO[i*3+1]*(li+tr*.25)+s2+tr*8,b=CO[i*3+2]*(li+tr*.4)+s2+tr*30;
+  if(t<1&&i<BS){const fr=.7*Math.exp(-((t-ARR[i])*INTRO)/.14);r+=(255-r)*fr;g+=(244-g)*fr;b+=(248-b)*fr}
+  acc[ci*3]+=r;acc[ci*3+1]+=g;acc[ci*3+2]+=b;cnt[ci]++;if(DP[i]<=near[ci])mat[ci]=m}
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ for(let ci=0;ci<cnt.length;ci++){const n=cnt[ci];if(!n)continue;const rw=(ci/cols)|0,cl_=ci-rw*cols,nb=Math.min(cl_>0?near[ci-1]:1/0,cl_<cols-1?near[ci+1]:1/0,rw>0?near[ci-cols]:1/0,rw<rows-1?near[ci+cols]:1/0),k=1.36/n*(1-.36*sm(.1,.5,near[ci]-nb)),r=Math.min(255,acc[ci*3]*k),g=Math.min(255,acc[ci*3+1]*k),b=Math.min(255,acc[ci*3+2]*k),lum=.3*r+.59*g+.11*b;
+  if(lum<6)continue;const row=(ci/cols)|0,col=ci-row*cols,tk=TK[mat[ci]][(lum>52)+(lum>118)];
+  ctx.fillStyle='rgb('+(r|0)+','+(g|0)+','+(b|0)+')';ctx.fillText(tk[(col+5*row)%tk.length],col*cw,(row+.5)*ch)}}
+let t0=performance.now();let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);(function loop(now){if(vis)render((now-t0)/1000);requestAnimationFrame(loop)})(t0);
+
+</script>
+</body>
+</html>
